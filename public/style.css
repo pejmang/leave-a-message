@@ -35,13 +35,8 @@ label { display: flex; flex-direction: column; gap: 8px; font-weight: 600; font-
 .from { border-top: 1px dashed var(--ink); padding-top: 8px; font: 500 12px 'IBM Plex Mono', monospace; text-transform: uppercase; overflow-wrap: anywhere; }
 svg { width: 100%; height: auto; display: block; }
 .pad { border: 2px dashed var(--line); border-radius: 8px; background: #FFFDF2; touch-action: none; cursor: crosshair; }
-.swatch { width: 44px; padding: 0; border-radius: 22px; border: 3px solid #fff; }
-.swatch[aria-pressed='true'] { border-color: var(--yellow); }
-.ink0, .ink0[aria-pressed='true'] { background: #121726; }
-.ink1, .ink1[aria-pressed='true'] { background: #1546C0; }
-.ink2, .ink2[aria-pressed='true'] { background: #B84300; }
-.meter { background: #F2F3F6; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-meter { width: 100%; height: 12px; }
+.swatch { width: 44px; padding: 0; border-radius: 22px; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); }
+.swatch[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--ink); }
 .pass { width: min(720px, 100%); margin: 0 auto; background: #fff; border-radius: 16px; overflow: hidden; }
 .pass > header { background: var(--yellow); padding: 16px 24px; display: flex; justify-content: space-between; font: 700 13px 'IBM Plex Mono', monospace; }
 .pass .note { box-shadow: none; transform: none; background: #fff; min-height: 300px; padding: 32px; }
@@ -55,10 +50,73 @@ meter { width: 100%; height: 12px; }
 .mark { right: 8px; bottom: 12px; max-width: 80%; padding: 6px 10px; border: 4px double var(--ink); background: #fff; font: 700 13px 'IBM Plex Mono', monospace; transform: rotate(-6deg); }
 video { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; background: var(--ink); transform: scaleX(-1); margin-bottom: 8px; }
 .tools { display: flex; flex-direction: column; gap: 8px; }
-.chip { font: 700 12px 'IBM Plex Mono', monospace; padding: 0 10px; }
+.stamps { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px dashed var(--line); border-radius: 8px; font-size: 14px; }
+.chip { font: 700 12px 'IBM Plex Mono', monospace; padding: 0 12px; border: 4px double var(--ink); border-radius: 4px; background: #FFFDF2; }
+.chip[aria-pressed='true'] { background: var(--yellow); color: var(--ink); }
 button:disabled { opacity: .45; cursor: default; }
 .note .stamp { margin: 16px 0 0; }
 .note .line:not(:first-child) { margin-top: 12px; }
+.reactions { display: flex; flex-wrap: wrap; gap: 6px; }
+.react { min-height: 36px; padding: 0 10px; border-radius: 18px; border: 1px solid var(--ink); background: rgba(255, 255, 255, .7); font: 600 15px Inter, system-ui, sans-serif; display: inline-flex; align-items: center; }
+.face { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid var(--yellow); }
+textarea.plain { font: inherit; }
+/* Stamp shapes: the same text, dressed as a rubber stamp, a wine bottle label, a chocolate bar or a plane tag. */
+.shape-bottle, .shape-chocolate, .shape-plane { transform: rotate(-3deg); }
+.shape-bottle::before { content: '🍷 '; }
+.shape-chocolate::before { content: '🍫 '; }
+.shape-plane::before { content: '✈️ '; }
+.stamp.shape-bottle, .mark.shape-bottle, .chip.shape-bottle { border: 3px solid #6E1423; border-radius: 28px 28px 6px 6px; background: #FBF3E4; color: #6E1423; }
+.stamp.shape-chocolate, .mark.shape-chocolate, .chip.shape-chocolate { border: 3px solid #3B1F12; border-radius: 6px; color: #fff;
+  background: #5A3120 linear-gradient(90deg, rgba(0, 0, 0, .22) 2px, transparent 2px) 0 0 / 34px 100%; }
+.stamp.shape-plane, .mark.shape-plane, .chip.shape-plane { border: 3px dashed #1546C0; border-radius: 999px; background: #EAF1FF; color: #0E2F86; }
+.chip[class*='shape-'] { transform: none; }
+.chip[aria-pressed='true'] { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.maker { display: flex; flex-direction: column; gap: 8px; }
+.maker[open] > * + * { margin-top: 8px; }
+.maker summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.maker .stamp { margin: 8px auto; min-width: 60%; }
+.gates { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.gate { display: flex; gap: 16px; align-items: center; background: #fff; border-radius: 16px; padding: 16px; }
+.gate > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; align-items: flex-start; }
+.gate h2 { overflow-wrap: anywhere; }
+.gate .face { flex: none; }
+.face.blank { display: flex; align-items: center; justify-content: center; background: var(--ground); font-size: 40px; }
+a.button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; background: var(--yellow); color: var(--ink); font-weight: 700; text-decoration: none; }
+label.check { flex-direction: row; align-items: flex-start; gap: 12px; font-weight: 400; }
+label.check input { width: 22px; min-height: 22px; height: 22px; flex: none; padding: 0; margin-top: 1px; }
+/* Card studio: stickers, eraser, preview */
+.pad text, .note svg text { user-select: none; -webkit-user-select: none; }
+.pad text { cursor: grab; }
+.pad.erasing, .pad.erasing text { cursor: cell; }
+.halo { fill: none; stroke: #1546C0; stroke-width: 2; stroke-dasharray: 5 4; pointer-events: none; }
+.sticker { width: 44px; padding: 0; font-size: 24px; border-color: var(--line); }
+.preview .note { max-width: 320px; margin: 8px auto; transform: none; }
+
+/* Card templates */
+.tpl-head, .tpl-foot { text-align: center; overflow-wrap: anywhere; }
+.note.tpl-wanted { background: #E6CFA4; color: #3B2410; border: 3px solid #5A3B1A; }
+.tpl-wanted .tpl-head { font: 900 36px/1 Georgia, serif; letter-spacing: .1em; white-space: nowrap; overflow-wrap: normal; }
+.tpl-wanted svg { border: 3px solid #3B2410; filter: sepia(.55); }
+.tpl-wanted .line { text-align: center; }
+.tpl-wanted .tpl-foot { font: 700 14px 'IBM Plex Mono', monospace; }
+.note.tpl-diploma { background: #FFFDF2; border: 6px double #B8902A; text-align: center; }
+.tpl-diploma .tpl-head { font: italic 700 26px/1.15 Georgia, serif; color: #7A5C0E; }
+.tpl-diploma .line { font: italic 400 20px/1.35 Georgia, serif; }
+.tpl-diploma .tpl-foot { font: 600 13px Inter, system-ui, sans-serif; color: #7A5C0E; }
+.note.tpl-postcard { background: #fff; border: 8px solid; border-image: repeating-linear-gradient(45deg, #D7263D 0 12px, #fff 12px 24px, #1546C0 24px 36px, #fff 36px 48px) 8; }
+.tpl-postcard .tpl-head { font: 600 30px/1.1 Caveat, cursive; color: #1546C0; }
+.note.tpl-news { background: #F4F1EA; color: #111; border-radius: 0; }
+.tpl-news .tpl-head { font: 900 28px/1.1 Georgia, serif; border-bottom: 4px double #111; padding-bottom: 8px; }
+.tpl-news .line { font: 700 24px/1.15 Georgia, serif; }
+.tpl-news svg { filter: grayscale(1) contrast(1.1); }
+.note.tpl-meme { background: #000; color: #fff; }
+.tpl-meme .body { position: relative; }
+.tpl-meme .line { margin: 0; text-align: center; text-transform: uppercase; font: 900 24px/1.1 Impact, 'Arial Black', sans-serif; text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; }
+.tpl-meme svg + .line { position: absolute; left: 8px; right: 8px; bottom: 8px; }
+.tpl-meme .from { border-top-color: #fff; }
+label.strong { font-weight: 800; font-size: 16px; }
+.iconed { display: inline-flex; align-items: center; gap: 8px; }
+.iconed span { font-size: 22px; line-height: 1; }
 .credit { padding: 24px 16px; text-align: center; font: 500 13px "IBM Plex Mono", monospace; color: var(--muted); }
 
-/* CC Pejman GOHARI @ ORBii · https://orbii.fr */
+/* © Pejman GOHARI @ ORBii · https://orbii.fr */

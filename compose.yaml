@@ -3,7 +3,14 @@ services:
     build: .
     restart: unless-stopped
     environment:
-      CREATE_PASSWORD: ${CREATE_PASSWORD:?set CREATE_PASSWORD in .env}
+      HOSTINGER_MAIL_TOKEN: ${HOSTINGER_MAIL_TOKEN:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_TO: ${MAIL_TO:-}
+      PUBLIC_URL: ${PUBLIC_URL:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       JOKE_MODEL: ${JOKE_MODEL:-}
       JOKES_PER_DAY: ${JOKES_PER_DAY:-500}
@@ -26,4 +33,4 @@ volumes:
   data:
   caddy_data:
 
-# CC Pejman GOHARI @ ORBii · https://orbii.fr
+# © Pejman GOHARI @ ORBii · https://orbii.fr

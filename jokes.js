@@ -73,4 +73,4 @@ export async function smartLine(farewell, tone) {
   }
 }
 
-// CC Pejman GOHARI @ ORBii · https://orbii.fr
+// © Pejman GOHARI @ ORBii · https://orbii.fr

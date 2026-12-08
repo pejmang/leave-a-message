@@ -10,4 +10,4 @@ USER node
 EXPOSE 3100
 CMD ["node", "server.js"]
 
-# CC Pejman GOHARI @ ORBii · https://orbii.fr
+# © Pejman GOHARI @ ORBii · https://orbii.fr

@@ -9,4 +9,4 @@ db.prepare('VACUUM INTO ?').run(target);
 db.close();
 console.log('Saved ' + target);
 
-// CC Pejman GOHARI @ ORBii · https://orbii.fr
+// © Pejman GOHARI @ ORBii · https://orbii.fr

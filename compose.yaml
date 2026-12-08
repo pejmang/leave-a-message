@@ -1,0 +1,29 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      CREATE_PASSWORD: ${CREATE_PASSWORD:?set CREATE_PASSWORD in .env}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      JOKE_MODEL: ${JOKE_MODEL:-}
+      JOKES_PER_DAY: ${JOKES_PER_DAY:-500}
+    volumes:
+      - data:/app/data
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+
+volumes:
+  data:
+  caddy_data:
+
+# CC Pejman GOHARI @ ORBii · https://orbii.fr

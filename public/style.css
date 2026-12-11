@@ -24,12 +24,13 @@ label { display: flex; flex-direction: column; gap: 8px; font-weight: 600; font-
 .form { width: min(640px, 100% - 32px); margin: 32px auto; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; }
 .row.grow > button { flex: 1; }
-.wall { flex: 999 1 520px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 24px; align-content: start; }
+.wall { flex: 999 1 520px; min-width: 0; display: flex; align-items: flex-start; gap: 24px; }
+.col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .note { margin: 0; min-height: 200px; padding: 20px; border-radius: 4px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; box-shadow: 0 6px 16px rgba(18, 23, 38, .14); background: #FFE766; }
-.note:nth-child(4n+2) { background: #fff; transform: rotate(1deg); }
-.note:nth-child(4n+3) { background: #BFD7FF; transform: rotate(-.8deg); }
-.note:nth-child(4n) { background: #FFC89E; transform: rotate(1.5deg); }
-.note:nth-child(4n+1) { transform: rotate(-1.4deg); }
+.note.c0 { transform: rotate(-1.4deg); }
+.note.c1 { background: #fff; transform: rotate(1deg); }
+.note.c2 { background: #BFD7FF; transform: rotate(-.8deg); }
+.note.c3 { background: #FFC89E; transform: rotate(1.5deg); }
 .line { margin: 0; font: 600 26px/1.25 Caveat, cursive; white-space: pre-line; overflow-wrap: anywhere; }
 .stamp { margin: 24px 0; padding: 16px 8px; border: 4px double var(--ink); text-align: center; font: 700 18px 'IBM Plex Mono', monospace; transform: rotate(-6deg); }
 .from { border-top: 1px dashed var(--ink); padding-top: 8px; font: 500 12px 'IBM Plex Mono', monospace; text-transform: uppercase; overflow-wrap: anywhere; }
@@ -114,6 +115,23 @@ label.check input { width: 22px; min-height: 22px; height: 22px; flex: none; pad
 .tpl-meme .line { margin: 0; text-align: center; text-transform: uppercase; font: 900 24px/1.1 Impact, 'Arial Black', sans-serif; text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; }
 .tpl-meme svg + .line { position: absolute; left: 8px; right: 8px; bottom: 8px; }
 .tpl-meme .from { border-top-color: #fff; }
+
+/* Wall first: the bar stays in reach, the studio slides over the wall. */
+.hall { padding: 0 clamp(16px, 4vw, 32px) clamp(16px, 4vw, 32px); }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 16px 0; background: var(--ground); }
+.bar .primary { padding: 0 24px; }
+.drawer { position: fixed; inset: 0 0 0 auto; width: min(480px, 100%); height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: #fff; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; box-shadow: -12px 0 32px rgba(18, 23, 38, .25); }
+.drawer::backdrop { background: rgba(18, 23, 38, .35); }
+.drawer .studio { min-height: 100%; border-radius: 0; }
+.drawer-head, .drawer-foot { position: sticky; z-index: 2; background: #fff; margin: 0 -24px; padding: 16px 24px; }
+.drawer-head { top: 0; margin-top: -24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--ground); }
+.drawer-foot { bottom: 0; margin-bottom: -24px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--ground); }
+.close { width: 44px; padding: 0; border: 0; font-size: 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  .drawer[open] { animation: slide .2s ease-out; }
+  @keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+}
 label.strong { font-weight: 800; font-size: 16px; }
 .iconed { display: inline-flex; align-items: center; gap: 8px; }
 .iconed span { font-size: 22px; line-height: 1; }

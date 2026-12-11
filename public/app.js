@@ -98,6 +98,27 @@ function note(m, extra, choices) {
     h('div', { class: 'from' }, 'From: ' + (m.author || 'a mysterious colleague')), reactions(m, choices), extra);
 }
 
+// Cards hang in columns, each as tall as its own content. Every card goes to the shortest
+// column, so the newest ones stay at the top. Colour follows the age of the card.
+function masonry(wall) {
+  let cards = [];
+  let empty = null;
+  let columns = 0;
+  const fit = () => Math.max(1, Math.floor((wall.clientWidth + 24) / 284));
+  const fill = () => {
+    columns = fit();
+    if (!cards.length) return wall.replaceChildren(...(empty ? [empty] : []));
+    const cols = Array.from({ length: columns }, () => h('div', { class: 'col' }));
+    wall.replaceChildren(...cols);
+    cards.forEach((card, i) => {
+      card.classList.add(`c${(cards.length - 1 - i) % 4}`);
+      cols.reduce((a, b) => (b.offsetHeight < a.offsetHeight ? b : a)).append(card);
+    });
+  };
+  new ResizeObserver(() => { if (fit() !== columns) fill(); }).observe(wall);
+  return (next, none) => { cards = next; empty = none; fill(); };
+}
+
 function board(title, facts = [], photo) {
   return h('header', { class: 'board' },
     h('div', { class: 'brand' }, 'DEPARTURES'),
@@ -232,11 +253,13 @@ async function wallPage() {
 
   const count = h('b', {});
   const wall = h('section', { class: 'wall', 'aria-label': 'The wall' });
+  const hang = masonry(wall);
   const status = h('div', { class: 'muted', role: 'status' });
+  const notice = h('div', { class: 'muted', role: 'status' });
 
   function renderWall() {
     count.textContent = messages.length;
-    wall.replaceChildren(...(messages.length ? messages.map((m) => note(m, null, config.reactions)) : [h('p', { class: 'muted' }, 'Empty wall. Be the first to say something regrettable.')]));
+    hang(messages.map((m) => note(m, null, config.reactions)), h('p', { class: 'muted' }, 'Empty wall. Be the first to say something regrettable.'));
   }
 
   const defaultHint = `Dear ${data.name}, the plants have been informed…`;
@@ -589,11 +612,24 @@ async function wallPage() {
     h('div', { class: 'row' }, ...shapeButtons), newLabel, draft, addStamp);
 
   const author = h('input', { maxlength: 40, placeholder: 'Leave empty to stay mysterious', oninput: () => showPreview() });
-  const send = h('button', { class: 'primary' }, 'Send it to the gate');
+  const send = h('button', { class: 'primary' }, 'Post your card');
+  const isEmpty = () => !text.value.trim() && !stamp && !photo && !strokes.length && !stickers.length;
+  // The wall comes first; the studio slides over it, and closing it keeps the card in progress.
+  const openStudio = h('button', { type: 'button', class: 'primary' }, '+ Leave a message');
+  const drawer = h('dialog', { class: 'drawer', 'aria-labelledby': 'studio-title' });
+  openStudio.addEventListener('click', () => { notice.textContent = ''; drawer.showModal(); });
+  drawer.addEventListener('close', () => {
+    if (stream) closeCamera();
+    openStudio.textContent = isEmpty() ? '+ Leave a message' : 'Continue your card';
+  });
+  // A click on the dimmed wall closes the panel, but not a drag that started inside it.
+  let outside = false;
+  drawer.addEventListener('pointerdown', (e) => { outside = e.target === drawer; });
+  drawer.addEventListener('click', (e) => { if (outside && e.target === drawer) drawer.close(); });
   const studio = h('form', { class: 'panel studio', onsubmit: async (event) => {
     event.preventDefault();
     const card = { text: text.value.trim(), stamp, stampShape, photo, author: author.value, art: { strokes, stickers, template } };
-    if (!card.text && !card.stamp && !card.photo && !strokes.length && !stickers.length) {
+    if (isEmpty()) {
       status.textContent = 'The card is empty. Write, draw, stick, snap or stamp something.';
       return;
     }
@@ -612,10 +648,15 @@ async function wallPage() {
       stampList = fresh.stamps;
       setStamp(null);
       renderWall();
-      status.textContent = `Boarded. ${data.name} gets it on ${when(data.revealAt)}.`;
+      status.textContent = '';
+      drawer.close();
+      notice.textContent = `Boarded. ${data.name} gets it on ${when(data.revealAt)}.`;
+      scrollTo({ top: 0 });
     } catch (error) { status.textContent = error.message; }
     send.disabled = false;
-  } }, h('h2', {}, 'Your card'), h('label', { class: 'strong' }, 'Your name', author),
+  } }, h('div', { class: 'drawer-head' }, h('h2', { id: 'studio-title' }, 'Create your card'),
+      h('button', { type: 'button', class: 'close', 'aria-label': 'Close', onclick: () => drawer.close() }, '✕')),
+    h('label', { class: 'strong' }, 'Your name', author),
     h('div', { class: 'muted' }, 'Mix anything: words, a drawing, stickers, a selfie, a stamp. All optional.'),
     templateBox, frame, camera, tools, stickerBox, fileSelfie, fileAny,
     h('label', {}, 'Message', text),
@@ -624,11 +665,13 @@ async function wallPage() {
       h('b', { id: 'stamps-title' }, 'Stamp your card (optional)'),
       h('div', { class: 'muted' }, 'Pick one from the drawer and it is printed on your card. Or create your own for everyone.'),
       stampRow, stampState, maker),
-    h('div', { class: 'stamps' }, h('b', {}, 'How it will look on the wall'), preview), send, status);
+    h('div', { class: 'stamps' }, h('b', {}, 'How it will look on the wall'), preview),
+    h('div', { class: 'drawer-foot' }, send, status));
+  drawer.append(studio);
 
   const header = board(`${data.name} is leaving. Say something you'll only slightly regret.`, [['TO', data.destination], ['GATE', when(data.revealAt)]], data.photo);
   header.querySelector('.facts').append(h('span', {}, 'MESSAGES ON BOARD: ', count));
-  app.replaceChildren(header, h('main', { class: 'layout' }, studio, wall));
+  app.replaceChildren(header, h('main', { class: 'hall' }, h('div', { class: 'bar' }, openStudio, notice), wall, drawer));
   paint();
   setStamp(null);
   renderWall();
@@ -683,11 +726,13 @@ async function adminPage() {
     await api('/api/admin/delete-farewell', {});
     app.replaceChildren(board('Gate closed. Everything was deleted.'));
   } }, 'Delete the whole farewell');
+  const wall = h('section', { class: 'wall' });
   app.replaceChildren(board(`Control tower: ${data.name}`, [['GATE', when(data.revealAt)], ['MESSAGES', data.messages.length]]),
     h('main', { class: 'layout' },
       h('section', { class: 'panel studio' }, copyRow('Team link', link('w', data.sign)), copyRow('Reveal link (person leaving)', link('reveal', data.reveal)), openL,
         data.stamps.length > 0 && h('div', { class: 'stamps' }, h('b', {}, 'Stamps made by the team'), h('div', { class: 'row' }, ...data.stamps.map(dropStamp))), destroy),
-      h('section', { class: 'wall' }, ...data.messages.map((m) => note(m, remove(m))))));
+      wall));
+  masonry(wall)(data.messages.map((m) => note(m, remove(m))));
 }
 
 const pages = { '/': createPage, '/w': wallPage, '/reveal': revealPage, '/admin': adminPage };
